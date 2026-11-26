@@ -8,27 +8,17 @@ import AllProjectsView from "./components/pages/AllProjectsView";
 import TeamOverviewView from "./components/pages/TeamOverviewView";
 import ProjectView from "./components/project/ProjectView";
 import NotFound from "./pages/NotFound";
-import { useProjectStore } from "./store/projectStore";
-import { useEffect } from "react";
+import AuthGate from "./components/auth/AuthGate";
 
 const queryClient = new QueryClient();
 
-const AppInitializer = ({ children }: { children: React.ReactNode }) => {
-  const { loadProjects, initialized } = useProjectStore();
-
-  useEffect(() => {
-    if (!initialized) loadProjects();
-  }, [initialized, loadProjects]);
-
-  return <>{children}</>;
-};
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Sonner />
       <BrowserRouter>
-        <AppInitializer>
+        <AuthGate>
           <Routes>
             <Route element={<AppLayout />}>
               <Route path="/" element={<DashboardView />} />
@@ -41,7 +31,7 @@ const App = () => (
               <Route path="*" element={<NotFound />} />
             </Route>
           </Routes>
-        </AppInitializer>
+        </AuthGate>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
