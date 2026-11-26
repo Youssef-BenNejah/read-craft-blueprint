@@ -8,6 +8,13 @@
       "when": 1795690463199,
       "tag": "0000_require_signin",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795690551115,
+      "tag": "0001_reopen_access",
+      "breakpoints": true
     }
   ]
 }
