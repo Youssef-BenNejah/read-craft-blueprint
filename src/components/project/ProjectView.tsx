@@ -415,13 +415,25 @@ const ProjectView: React.FC = () => {
           <div>
             {/* Member Summary Bar — Drop targets for reassignment */}
             <div className="flex items-center gap-3 mb-4 overflow-x-auto scrollbar-thin pb-2">
-              <span className="text-[11px] uppercase tracking-wider text-txt-muted flex-shrink-0 font-semibold">Drop ticket on dev to reassign →</span>
+              <span className="text-[11px] uppercase tracking-wider text-txt-muted flex-shrink-0 font-semibold">Drop ticket on dev to reassign · Click a dev to show only his tickets →</span>
               {project.members.map(member => {
                 const mp = getMemberProgress(project, member.id);
                 const isDropTarget = dragOverMemberId === member.id;
+                const isFiltered = filterMember === member.id;
                 return (
                   <div
                     key={member.id}
+                    role="button"
+                    tabIndex={0}
+                    aria-pressed={isFiltered}
+                    title={isFiltered ? `Show all devs` : `Show only ${member.name}'s tickets`}
+                    onClick={() => setFilterMember(isFiltered ? 'all' : member.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setFilterMember(isFiltered ? 'all' : member.id);
+                      }
+                    }}
                     onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; if (dragOverMemberId !== member.id) setDragOverMemberId(member.id); }}
                     onDragLeave={() => setDragOverMemberId(prev => prev === member.id ? null : prev)}
                     onDrop={(e) => {
@@ -467,17 +479,24 @@ const ProjectView: React.FC = () => {
                       updateTicket(project.id, ticketId, { memberId: member.id, code: newCode, groupId: targetGroupId });
                       toast.success(`Reassigned to ${member.name} (${newCode})`);
                     }}
-                    className={`flex items-center gap-2.5 px-4 py-3 border-2 rounded-xl min-w-fit transition-all ${
+                    className={`flex items-center gap-2.5 px-4 py-3 border-2 rounded-xl min-w-fit transition-all cursor-pointer select-none ${
                       isDropTarget
                         ? 'scale-110 ring-4 ring-offset-2 ring-offset-bg-primary shadow-2xl'
-                        : 'bg-surface-card border-brd-subtle hover:border-brd-medium'
+                        : isFiltered
+                          ? 'border-brd-medium'
+                          : 'bg-surface-card border-brd-subtle hover:border-brd-medium'
                     }`}
-                    style={isDropTarget ? { borderColor: member.color, backgroundColor: `${member.color}25`, boxShadow: `0 0 0 4px ${member.color}40` } : undefined}
+                    style={isDropTarget
+                      ? { borderColor: member.color, backgroundColor: `${member.color}25`, boxShadow: `0 0 0 4px ${member.color}40` }
+                      : isFiltered
+                        ? { borderColor: member.color, backgroundColor: `${member.color}1f`, boxShadow: `0 0 0 2px ${member.color}55` }
+                        : undefined}
                   >
                     <span className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: member.color }} />
                     <span className="font-semibold text-sm text-txt-primary">{member.name}</span>
                     <span className="font-code text-[10px] px-1.5 py-0.5 rounded bg-surface-secondary text-txt-muted">{member.role}</span>
                     <span className="text-[11px] text-txt-muted font-mono">{mp.done}/{mp.total}</span>
+                    {isFiltered && <X size={12} className="text-txt-muted" />}
                     <button
                       onClick={(e) => { e.stopPropagation(); exportMember(member); }}
                       title={`Export ${member.name}'s tickets as JSON`}
@@ -496,6 +515,9 @@ const ProjectView: React.FC = () => {
                 const gp = getGroupProgress(project, group.id);
                 const collapsed = collapsedGroups.has(group.id);
                 const groupTickets = filterTickets(project.tickets.filter(t => t.groupId === group.id));
+
+                // When filtering by dev, hide columns that have none of his tickets
+                if (filterMember !== 'all' && groupTickets.length === 0) return null;
 
                 return (
                   <div key={group.id} className="min-w-[320px] flex-1 flex flex-col">
