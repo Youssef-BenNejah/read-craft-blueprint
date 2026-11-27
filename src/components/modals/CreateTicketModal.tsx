@@ -28,7 +28,7 @@ interface Props {
 }
 
 const CreateTicketModal: React.FC<Props> = ({ open, onClose, projectId, defaultMemberId, defaultGroupId, editTicket }) => {
-  const { projects, addTicket, updateTicket, deleteTicket } = useProjectStore();
+  const { projects, addTicket, updateTicket, deleteTicket, addMember } = useProjectStore();
   const project = projects.find(p => p.id === projectId);
 
   const isEdit = !!editTicket;
@@ -49,7 +49,7 @@ const CreateTicketModal: React.FC<Props> = ({ open, onClose, projectId, defaultM
   const [code, setCode] = useState(editTicket?.code || (defaultMemberId ? getNextCode(defaultMemberId) : ''));
   const [name, setName] = useState(editTicket?.name || '');
   const [description, setDescription] = useState(editTicket?.description || '');
-  const [memberId, setMemberId] = useState(editTicket?.memberId || defaultMemberId || project?.members[0]?.id || '');
+  const [selectedMember, setMemberId] = useState(editTicket?.memberId || defaultMemberId || project?.members[0]?.id || '');
   const [groupId, setGroupId] = useState(editTicket?.groupId || defaultGroupId || '');
   const [priority, setPriority] = useState<TicketPriority>(editTicket?.priority || 'medium');
   const [status, setStatus] = useState<TicketStatus>(editTicket?.status || 'todo');
@@ -85,8 +85,24 @@ const CreateTicketModal: React.FC<Props> = ({ open, onClose, projectId, defaultM
 
   if (!project) return null;
 
-  const handleSubmit = () => {
+  const localNames = new Set(project.members.map(m => m.name.toLowerCase()));
+  const otherDevs = Array.from(new Map(
+    projects.filter(p => p.id !== projectId).flatMap(p => p.members)
+      .filter(m => m.name.toLowerCase() !== 'unassigned' && !localNames.has(m.name.toLowerCase()))
+      .map(m => [m.name.toLowerCase(), m] as const)
+  ).values());
+
+  const handleSubmit = async () => {
     if (!name.trim() || !code.trim()) return;
+    let memberId = selectedMember;
+    if (memberId.startsWith('ext:')) {
+      const src = otherDevs.find(m => m.id === memberId.slice(4));
+      if (!src) return;
+      const newId = await addMember(projectId, { name: src.name, role: src.role, color: src.color, avatarEmoji: src.avatarEmoji, responsibilities: src.responsibilities });
+      if (!newId) { toast.error('Could not add member'); return; }
+      memberId = newId;
+      toast.success(`${src.name} added to the team`);
+    }
     const now = new Date().toISOString();
 
     if (isEdit && editTicket) {
@@ -137,9 +153,16 @@ const CreateTicketModal: React.FC<Props> = ({ open, onClose, projectId, defaultM
           </div>
           <div>
             <label className="block text-xs text-txt-secondary mb-1">Assigned Member *</label>
-            <select value={memberId} onChange={e => { setMemberId(e.target.value); if (!isEdit) setCode(getNextCode(e.target.value)); }}
+            <select value={selectedMember} onChange={e => { setMemberId(e.target.value); if (!isEdit && !e.target.value.startsWith('ext:')) setCode(getNextCode(e.target.value)); }}
               className="w-full px-3 py-2 bg-surface-card border border-brd-subtle rounded-md text-sm text-txt-primary outline-none focus:border-primary">
-              {project.members.map(m => <option key={m.id} value={m.id}>{m.name} ({m.role})</option>)}
+              <optgroup label="Project team">
+                {project.members.map(m => <option key={m.id} value={m.id}>{m.name} ({m.role})</option>)}
+              </optgroup>
+              {otherDevs.length > 0 && (
+                <optgroup label="Add from other projects">
+                  {otherDevs.map(m => <option key={m.id} value={`ext:${m.id}`}>{m.name} ({m.role})</option>)}
+                </optgroup>
+              )}
             </select>
           </div>
         </div>

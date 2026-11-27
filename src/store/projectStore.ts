@@ -20,7 +20,7 @@ interface AppState {
   deleteProject: (id: string) => Promise<void>;
 
   // Member CRUD
-  addMember: (projectId: string, member: Omit<TeamMember, 'id' | 'joinedAt'>) => Promise<void>;
+  addMember: (projectId: string, member: Omit<TeamMember, 'id' | 'joinedAt'>) => Promise<string | undefined>;
   updateMember: (projectId: string, memberId: string, updates: Partial<TeamMember>) => Promise<void>;
   removeMember: (projectId: string, memberId: string) => Promise<void>;
 
@@ -231,6 +231,7 @@ export const useProjectStore = create<AppState>((set, get) => ({
         } : p)
       }));
     }
+    return data?.id;
   },
 
   updateMember: async (projectId, memberId, updates) => {
