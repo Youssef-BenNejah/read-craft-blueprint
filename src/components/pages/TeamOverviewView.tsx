@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import TopBar from '../layout/TopBar';
 import NexusProgressBar from '../nexus-ui/NexusProgressBar';
 import NexusModal from '../nexus-ui/NexusModal';
+import NexusSpinner from '../nexus-ui/NexusSpinner';
 import { Users, FolderOpen, CheckCircle2, Clock, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -25,6 +26,13 @@ const TeamOverviewView: React.FC = () => {
   const [addOpen, setAddOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<AggregatedMember | null>(null);
   const [form, setForm] = useState({ name: '', role: '', responsibilities: '', color: MEMBER_COLORS[0] });
+  if (loading) return (
+    <div className="min-h-screen">
+      <TopBar title="Team Overview" />
+      <NexusSpinner label="Loading team" />
+    </div>
+  );
+
   // Aggregate members across all projects by name
   const memberMap = new Map<string, AggregatedMember>();
   projects.forEach(project => {

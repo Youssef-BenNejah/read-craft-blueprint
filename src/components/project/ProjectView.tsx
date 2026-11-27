@@ -9,6 +9,7 @@ import NexusProgressBar from '../nexus-ui/NexusProgressBar';
 import TicketCard from './TicketCard';
 import CreateTicketModal from '../modals/CreateTicketModal';
 import NexusModal from '../nexus-ui/NexusModal';
+import NexusSpinner from '../nexus-ui/NexusSpinner';
 import { Calendar, Users, Ticket as TicketIcon, Plus, Upload, ChevronDown, ChevronRight, Settings, FileText, LayoutGrid, List, Filter, Search, X, MoreVertical, ArrowUpDown, Download, Trash2, File, FolderOpen, CheckSquare, Square } from 'lucide-react';
 import { Ticket, TicketGroup, TicketPriority, TicketStatus, TeamMember } from '../../store/types';
 import { normalizeFlags } from '../../utils/flags';
@@ -19,7 +20,7 @@ const ProjectView: React.FC = () => {
   const { projectId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const { projects, updateTicket, addGroup, addMember, deleteGroup, deleteGroupWithTickets, deleteTickets, updateProject, removeMember, addDocument, removeDocument, loading } = useProjectStore();
+  const { projects, updateTicket, addGroup, addMember, deleteGroup, deleteGroupWithTickets, deleteTickets, updateProject, removeMember, addDocument, removeDocument, loading, initialized } = useProjectStore();
   const project = projects.find(p => p.id === projectId);
   const isDocsView = location.pathname.includes('/docs');
   const isListView = location.pathname.includes('/list');
@@ -113,6 +114,13 @@ const ProjectView: React.FC = () => {
     window.addEventListener('dragover', onDragOver);
     return () => window.removeEventListener('dragover', onDragOver);
   }, []);
+
+  if (!project && (loading || !initialized)) return (
+    <div className="min-h-screen">
+      <TopBar title="Project" />
+      <NexusSpinner label="Loading project" />
+    </div>
+  );
 
   if (!project) return (
     <div className="flex flex-col items-center justify-center min-h-screen">

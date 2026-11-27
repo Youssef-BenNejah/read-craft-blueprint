@@ -5,6 +5,7 @@ import TopBar from '../layout/TopBar';
 import { getProjectProgress } from '../../utils/progressCalc';
 import { ProjectStatusBadge } from '../nexus-ui/NexusBadge';
 import NexusProgressBar from '../nexus-ui/NexusProgressBar';
+import NexusSpinner from '../nexus-ui/NexusSpinner';
 import CreateProjectModal from '../modals/CreateProjectModal';
 import { FolderOpen, Plus, Calendar, ArrowRight, Trash2, Search } from 'lucide-react';
 import { ProjectStatus } from '../../store/types';
@@ -26,9 +27,15 @@ const AllProjectsView: React.FC = () => {
   const [search, setSearch] = useState('');
   const [createOpen, setCreateOpen] = useState(false);
 
+  if (loading) return (
+    <div className="min-h-screen">
+      <TopBar title="All Projects" />
+      <NexusSpinner label="Loading projects" />
+    </div>
+  );
+
   const filtered = projects
-    .filter(p => filter === 'all' || p.status === filter)
-    .filter(p => !search || p.name.toLowerCase().includes(search.toLowerCase()) || p.description.toLowerCase().includes(search.toLowerCase()))
+    .filter(p => filter === 'all' || p.status === filter)    .filter(p => !search || p.name.toLowerCase().includes(search.toLowerCase()) || p.description.toLowerCase().includes(search.toLowerCase()))
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
   const formatDate = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
