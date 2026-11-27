@@ -79,7 +79,13 @@ const TicketCard: React.FC<Props> = ({ ticket, projectId, memberColor, memberNam
           </button>
 
           <span className="font-code text-xs font-semibold" style={{ color: memberColor }}>{ticket.code}</span>
-          <span className="text-[10px] text-txt-muted">{memberName}</span>
+          <span
+            className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-semibold border"
+            style={{ color: memberColor, backgroundColor: `${memberColor}22`, borderColor: `${memberColor}55` }}
+          >
+            <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: memberColor }} />
+            {memberName}
+          </span>
 
           <div className="ml-auto flex items-center gap-1">
             {onExport && !selectMode && (
