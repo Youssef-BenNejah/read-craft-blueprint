@@ -11,6 +11,8 @@ import CreateTicketModal from '../modals/CreateTicketModal';
 import NexusModal from '../nexus-ui/NexusModal';
 import { Calendar, Users, Ticket as TicketIcon, Plus, Upload, ChevronDown, ChevronRight, Settings, FileText, LayoutGrid, List, Filter, Search, X, MoreVertical, ArrowUpDown, Download, Trash2, File, FolderOpen, CheckSquare, Square } from 'lucide-react';
 import { Ticket, TicketGroup, TicketPriority, TicketStatus, TeamMember } from '../../store/types';
+import { normalizeFlags } from '../../utils/flags';
+import { parseNotes } from '../../utils/notes';
 import { toast } from 'sonner';
 
 const ProjectView: React.FC = () => {
@@ -189,13 +191,10 @@ const ProjectView: React.FC = () => {
 
   const exportMember = (member: TeamMember) => {
     const memberTickets = project.tickets.filter(t => t.memberId === member.id);
-    const ticketsWithGroup = memberTickets.map(t => ({
-      ...t,
-      group: project.groups.find(g => g.id === t.groupId)?.label || null,
-    }));
+    const ticketsWithGroup = memberTickets.map(ticketExport);
     const payload = {
       exportedAt: new Date().toISOString(),
-      project: { id: project.id, name: project.name },
+      project: projectInfo(),
       member: {
         id: member.id, name: member.name, role: member.role,
         responsibilities: member.responsibilities, color: member.color,
@@ -242,17 +241,48 @@ const ProjectView: React.FC = () => {
     URL.revokeObjectURL(url);
   };
 
-  const ticketWithGroup = (t: Ticket) => ({
-    ...t,
-    group: project.groups.find(g => g.id === t.groupId)?.label || null,
-    member: project.members.find(m => m.id === t.memberId)?.name || null,
+  const projectInfo = () => ({
+    id: project.id,
+    name: project.name,
+    description: project.description,
+    status: project.status,
+    color: project.color,
+    tags: project.tags || [],
   });
+
+  // Everything a ticket holds, in one object: raw fields plus the parsed notes
+  // (acceptance criteria, subtasks, test scenarios...), the developer, the group
+  // and the resolved dependencies.
+  const ticketExport = (t: Ticket) => {
+    const member = project.members.find(m => m.id === t.memberId);
+    const group = project.groups.find(g => g.id === t.groupId);
+    const dependencyDetails = (t.dependencies || []).map(code => {
+      const dep = project.tickets.find(x => x.code === code);
+      return {
+        code,
+        name: dep?.name || null,
+        status: dep?.status || null,
+        member: dep ? project.members.find(m => m.id === dep.memberId)?.name || null : null,
+      };
+    });
+    return {
+      ...t,
+      flags: normalizeFlags(t.flags),
+      group: group?.label || null,
+      groupDescription: group?.description || null,
+      member: member?.name || null,
+      memberRole: member?.role || null,
+      memberColor: member?.color || null,
+      dependencyDetails,
+      details: parseNotes(t.notes),
+    };
+  };
 
   const exportTicket = (ticket: Ticket) => {
     const payload = {
       exportedAt: new Date().toISOString(),
-      project: { id: project.id, name: project.name },
-      ticket: ticketWithGroup(ticket),
+      project: projectInfo(),
+      ticket: ticketExport(ticket),
     };
     downloadJson(payload, `${project.name.replace(/\s+/g, '_')}_${ticket.code}.json`);
     toast.success(`Exported ${ticket.code}`);
@@ -272,7 +302,7 @@ const ProjectView: React.FC = () => {
         blocked: tickets.filter(t => t.status === 'blocked').length,
         totalEstimatedHours: tickets.reduce((s, t) => s + (t.estimatedHours || 0), 0),
       },
-      tickets: tickets.map(ticketWithGroup),
+      tickets: tickets.map(ticketExport),
     };
     downloadJson(payload, `${project.name.replace(/\s+/g, '_')}_${tickets.length}_tickets_${new Date().toISOString().split('T')[0]}.json`);
     toast.success(`Exported ${tickets.length} tickets`);
