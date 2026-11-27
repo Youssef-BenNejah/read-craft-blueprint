@@ -15,6 +15,13 @@
       "when": 1795690551115,
       "tag": "0001_reopen_access",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795772979815,
+      "tag": "0002_add_ticket_flags",
+      "breakpoints": true
     }
   ]
 }

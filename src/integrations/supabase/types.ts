@@ -184,6 +184,7 @@ export type Database = {
           dependencies: string[] | null
           description: string
           estimated_hours: number | null
+          flags: string[]
           folder_path: string | null
           group_id: string | null
           id: string
@@ -204,6 +205,7 @@ export type Database = {
           dependencies?: string[] | null
           description?: string
           estimated_hours?: number | null
+          flags?: string[]
           folder_path?: string | null
           group_id?: string | null
           id?: string
@@ -224,6 +226,7 @@ export type Database = {
           dependencies?: string[] | null
           description?: string
           estimated_hours?: number | null
+          flags?: string[]
           folder_path?: string | null
           group_id?: string | null
           id?: string

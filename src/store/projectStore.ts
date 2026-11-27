@@ -71,7 +71,7 @@ function mapProject(row: any, members: any[], tickets: any[], groups: any[], doc
       priority: t.priority, status: t.status,
       estimatedHours: t.estimated_hours ? Number(t.estimated_hours) : undefined,
       folderPath: t.folder_path, dependencies: t.dependencies || [],
-      tags: t.tags || [], notes: t.notes, images: t.images || [],
+      tags: t.tags || [], flags: t.flags || [], notes: t.notes, images: t.images || [],
       createdAt: t.created_at, updatedAt: t.updated_at, completedAt: t.completed_at,
     })),
     groups: groups.map(g => ({
@@ -127,7 +127,7 @@ export const useProjectStore = create<AppState>((set, get) => ({
             member_id: t.memberId, project_id: projData.id, group_id: t.groupId || null,
             priority: t.priority, status: t.status,
             estimated_hours: t.estimatedHours, folder_path: t.folderPath,
-            dependencies: t.dependencies || [], tags: t.tags || [], notes: t.notes,
+            dependencies: t.dependencies || [], tags: t.tags || [], flags: t.flags || [], notes: t.notes,
             completed_at: t.completedAt,
           }));
           await supabase.from('tickets').insert(ticketInserts);
@@ -265,7 +265,7 @@ export const useProjectStore = create<AppState>((set, get) => ({
       member_id: ticket.memberId, project_id: projectId,
       group_id: ticket.groupId || null, priority: ticket.priority, status: ticket.status,
       estimated_hours: ticket.estimatedHours, folder_path: ticket.folderPath,
-      dependencies: ticket.dependencies || [], tags: ticket.tags || [],
+      dependencies: ticket.dependencies || [], tags: ticket.tags || [], flags: ticket.flags || [],
       notes: ticket.notes, images: ticket.images || [], completed_at: ticket.completedAt,
     }).select().single();
 
@@ -276,7 +276,7 @@ export const useProjectStore = create<AppState>((set, get) => ({
         priority: data.priority, status: data.status,
         estimatedHours: data.estimated_hours ? Number(data.estimated_hours) : undefined,
         folderPath: data.folder_path || undefined, dependencies: data.dependencies || [],
-        tags: data.tags || [], notes: data.notes || undefined, images: data.images || [],
+        tags: data.tags || [], flags: data.flags || [], notes: data.notes || undefined, images: data.images || [],
         createdAt: data.created_at, updatedAt: data.updated_at, completedAt: data.completed_at || undefined,
       };
       set(s => ({
@@ -298,6 +298,7 @@ export const useProjectStore = create<AppState>((set, get) => ({
     if (updates.folderPath !== undefined) dbUpdates.folder_path = updates.folderPath;
     if (updates.dependencies !== undefined) dbUpdates.dependencies = updates.dependencies;
     if (updates.tags !== undefined) dbUpdates.tags = updates.tags;
+    if (updates.flags !== undefined) dbUpdates.flags = updates.flags;
     if (updates.notes !== undefined) dbUpdates.notes = updates.notes;
     if (updates.images !== undefined) dbUpdates.images = updates.images;
     if (updates.completedAt !== undefined) dbUpdates.completed_at = updates.completedAt;
@@ -349,7 +350,7 @@ export const useProjectStore = create<AppState>((set, get) => ({
       member_id: t.memberId, project_id: projectId,
       group_id: t.groupId || null, priority: t.priority, status: t.status,
       estimated_hours: t.estimatedHours, folder_path: t.folderPath,
-      dependencies: t.dependencies || [], tags: t.tags || [], notes: t.notes,
+      dependencies: t.dependencies || [], tags: t.tags || [], flags: t.flags || [], notes: t.notes,
     }));
 
     const { data, error } = await supabase.from('tickets').insert(inserts).select();
@@ -360,7 +361,7 @@ export const useProjectStore = create<AppState>((set, get) => ({
         priority: d.priority, status: d.status,
         estimatedHours: d.estimated_hours ? Number(d.estimated_hours) : undefined,
         folderPath: d.folder_path || undefined, dependencies: d.dependencies || [],
-        tags: d.tags || [], notes: d.notes || undefined,
+        tags: d.tags || [], flags: d.flags || [], notes: d.notes || undefined,
         createdAt: d.created_at, updatedAt: d.updated_at,
       }));
       set(s => ({

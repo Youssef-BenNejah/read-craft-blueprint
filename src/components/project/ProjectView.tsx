@@ -4,6 +4,7 @@ import { useProjectStore } from '../../store/projectStore';
 import { getProjectProgress, getMemberProgress, getGroupProgress } from '../../utils/progressCalc';
 import TopBar from '../layout/TopBar';
 import { ProjectStatusBadge, PriorityBadge, StatusBadge } from '../nexus-ui/NexusBadge';
+import FlagChips from '../nexus-ui/FlagBadge';
 import NexusProgressBar from '../nexus-ui/NexusProgressBar';
 import TicketCard from './TicketCard';
 import CreateTicketModal from '../modals/CreateTicketModal';
@@ -173,6 +174,7 @@ const ProjectView: React.FC = () => {
         folderPath: t.folderPath,
         dependencies: t.dependencies,
         tags: t.tags,
+        flags: t.flags,
         notes: t.notes,
       }));
       importTickets(project.id, mapped);
@@ -623,7 +625,7 @@ const ProjectView: React.FC = () => {
         {activeView === 'list' && (
           <div className="bg-surface-card border border-brd-subtle rounded-xl overflow-hidden">
             <div className="overflow-x-auto scrollbar-thin">
-              <table className="w-full text-xs min-w-[720px]">
+              <table className="w-full text-xs min-w-[820px]">
                 <thead>
                   <tr className="border-b border-brd-subtle">
                     {['code', 'name', 'member', 'priority', 'status', 'hours', 'group'].map(col => (
@@ -631,6 +633,7 @@ const ProjectView: React.FC = () => {
                         <span className="flex items-center gap-1">{col} <ArrowUpDown size={10} /></span>
                       </th>
                     ))}
+                    <th className="text-left px-4 py-3 text-txt-muted font-mono uppercase tracking-wider whitespace-nowrap">flags</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -648,6 +651,7 @@ const ProjectView: React.FC = () => {
                         <td className="px-4 py-3"><StatusBadge status={ticket.status} /></td>
                         <td className="px-4 py-3 text-txt-muted whitespace-nowrap">{ticket.estimatedHours ? `${ticket.estimatedHours}h` : '—'}</td>
                         <td className="px-4 py-3 text-txt-muted whitespace-nowrap">{group?.label || '—'}</td>
+                        <td className="px-4 py-3"><FlagChips flags={ticket.flags} /></td>
                       </tr>
                     );
                   })}

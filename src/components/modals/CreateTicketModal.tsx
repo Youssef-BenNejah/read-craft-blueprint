@@ -5,7 +5,7 @@ import { Ticket, TicketPriority, TicketStatus } from '../../store/types';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import NotesView from '../project/NotesView';
-import { Pencil, Ticket as TicketIcon, Clock, Folder, ArrowUpRight, FileText, ImagePlus, X, Eye } from 'lucide-react';
+import { Pencil, Ticket as TicketIcon, Clock, Folder, ArrowUpRight, FileText, ImagePlus, X, Eye, Flag } from 'lucide-react';
 
 const PRIORITIES: TicketPriority[] = ['blocker', 'critical', 'high', 'medium', 'low'];
 const STATUSES: TicketStatus[] = ['todo', 'in_progress', 'done', 'blocked'];
@@ -57,6 +57,8 @@ const CreateTicketModal: React.FC<Props> = ({ open, onClose, projectId, defaultM
   const [folderPath, setFolderPath] = useState(editTicket?.folderPath || '');
   const [depInput, setDepInput] = useState('');
   const [dependencies, setDependencies] = useState<string[]>(editTicket?.dependencies || []);
+  const [flagInput, setFlagInput] = useState('');
+  const [flags, setFlags] = useState<string[]>(editTicket?.flags || []);
   const [notes, setNotes] = useState(editTicket?.notes || '');
   const [editNotes, setEditNotes] = useState(!editTicket?.notes);
   const [images, setImages] = useState<string[]>(editTicket?.images || []);
@@ -93,6 +95,7 @@ const CreateTicketModal: React.FC<Props> = ({ open, onClose, projectId, defaultM
         estimatedHours: estimatedHours ? Number(estimatedHours) : undefined,
         folderPath: folderPath || undefined,
         dependencies: dependencies.length > 0 ? dependencies : undefined,
+        flags,
         notes: notes || undefined,
         images,
         completedAt: status === 'done' ? now : undefined,
@@ -105,6 +108,7 @@ const CreateTicketModal: React.FC<Props> = ({ open, onClose, projectId, defaultM
         estimatedHours: estimatedHours ? Number(estimatedHours) : undefined,
         folderPath: folderPath || undefined,
         dependencies: dependencies.length > 0 ? dependencies : undefined,
+        flags,
         notes: notes || undefined,
         images,
       };
@@ -210,6 +214,34 @@ const CreateTicketModal: React.FC<Props> = ({ open, onClose, projectId, defaultM
             {dependencies.map(d => (
               <span key={d} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-secondary text-xs font-code text-txt-secondary border border-brd-subtle">
                 {d} <button onClick={() => setDependencies(dependencies.filter(x => x !== d))} className="text-txt-muted hover:text-nexus-red">×</button>
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <label className="flex items-center gap-1 text-xs text-txt-secondary mb-1"><Flag size={11} /> Flags</label>
+          <div className="flex gap-2">
+            <input value={flagInput} onChange={e => setFlagInput(e.target.value)}
+              onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); const v = flagInput.trim(); if (v && !flags.some(f => f.toLowerCase() === v.toLowerCase())) setFlags([...flags, v]); setFlagInput(''); } }}
+              placeholder="e.g. Backend, press Enter" className="flex-1 px-3 py-2 bg-surface-card border border-brd-subtle rounded-md text-sm text-txt-primary outline-none focus:border-primary placeholder:text-txt-muted" />
+          </div>
+          <div className="flex flex-wrap gap-1 mt-1.5">
+            {['Backend', 'Mobile', 'Frontend'].map(f => {
+              const active = flags.some(x => x.toLowerCase() === f.toLowerCase());
+              return (
+                <button key={f} type="button"
+                  onClick={() => setFlags(active ? flags.filter(x => x.toLowerCase() !== f.toLowerCase()) : [...flags, f])}
+                  className={`px-2 py-0.5 rounded border text-[10px] font-mono uppercase tracking-wider transition-all ${
+                    active ? 'border-primary/40 bg-primary/15 text-primary' : 'bg-surface-card text-txt-muted border-brd-subtle hover:border-brd-medium'
+                  }`}>{f}</button>
+              );
+            })}
+          </div>
+          <div className="flex flex-wrap gap-1 mt-1">
+            {flags.map(f => (
+              <span key={f} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-secondary text-xs text-txt-secondary border border-brd-subtle">
+                {f} <button type="button" onClick={() => setFlags(flags.filter(x => x !== f))} className="text-txt-muted hover:text-nexus-red">×</button>
               </span>
             ))}
           </div>

@@ -29,6 +29,7 @@ export interface Ticket {
   updatedAt: string;
   completedAt?: string;
   tags?: string[];
+  flags?: string[];
   notes?: string;
   images?: string[];
 }

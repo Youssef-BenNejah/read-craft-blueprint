@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Ticket } from '../../store/types';
 import { useProjectStore } from '../../store/projectStore';
 import { PriorityBadge, StatusBadge } from '../nexus-ui/NexusBadge';
+import FlagChips from '../nexus-ui/FlagBadge';
 import NexusProgressBar from '../nexus-ui/NexusProgressBar';
 import { Clock, Folder, ArrowUpRight, Check, Square, CheckSquare, Download } from 'lucide-react';
 
@@ -99,6 +100,9 @@ const TicketCard: React.FC<Props> = ({ ticket, projectId, memberColor, memberNam
         <p className={`text-sm mb-2 ${isDone ? 'line-through text-[hsl(var(--done-text))]' : 'text-txt-primary'}`}>
           {ticket.name}
         </p>
+
+        {/* Flags */}
+        <FlagChips flags={ticket.flags} className="mb-2 -mt-1" />
 
         {/* Meta row */}
         <div className="flex items-center gap-3 text-[11px] text-txt-muted mb-2 flex-wrap">

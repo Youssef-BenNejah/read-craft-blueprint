@@ -1,0 +1,1 @@
+ALTER TABLE public.tickets ADD COLUMN IF NOT EXISTS flags text[] NOT NULL DEFAULT '{}'::text[];
